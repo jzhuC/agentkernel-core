@@ -1,0 +1,10 @@
+name: basic-pipeline
+metadata:
+  purpose: quickstart
+steps:
+  - name: prepare
+    command: python3 -c "print('preparing input')"
+  - name: compute
+    command: python3 -c "print('answer=', sum(range(10)))"
+  - name: report
+    command: python3 -c "print('pipeline complete')"

@@ -1,0 +1,22 @@
+---
+name: Bug report
+about: Report a reproducible problem
+title: "bug: "
+labels: bug
+---
+
+## What happened
+
+## Reproduction
+
+```text
+Command and task file here
+```
+
+## Expected behavior
+
+## Environment
+
+- AgentRun version
+- Python version
+- Operating system

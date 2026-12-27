@@ -1,0 +1,8 @@
+name: failure-and-resume
+steps:
+  - name: first
+    command: python3 -c "print('this checkpoint stays complete')"
+  - name: fails
+    command: python3 -c "raise SystemExit('intentional failure for the demo')"
+  - name: never-reached
+    command: python3 -c "print('run resume to reach this step')"

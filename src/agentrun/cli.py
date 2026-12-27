@@ -1,0 +1,131 @@
+"""Command line interface for AgentRun."""
+
+from __future__ import annotations
+
+from pathlib import Path
+import argparse
+import json
+import sys
+
+from . import __version__
+from .config import load_task
+from .export import write_bundle, write_trace
+from .runner import TaskRunner
+from .store import RunStore
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="agentrun", description="Run long tasks with checkpoints and offline replay.")
+    parser.add_argument("--version", action="version", version=f"agentrun {__version__}")
+    parser.add_argument("--db", default=".agentrun/runs.db", help="SQLite database path")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    run = sub.add_parser("run", help="run a task file")
+    run.add_argument("task_file")
+    run.add_argument("--from-step", type=int, default=0, help="start at a zero-based step index")
+
+    resume = sub.add_parser("resume", help="resume an interrupted or failed run")
+    resume.add_argument("run_id")
+    resume.add_argument("--task-file", help="original task file, useful when commands contain redacted secrets")
+    resume.add_argument("--from-step", type=int, default=0, help="force a step index to rerun")
+
+    sub.add_parser("list", help="list recent runs").add_argument("--limit", type=int, default=20)
+    inspect = sub.add_parser("inspect", help="inspect checkpoints and outputs")
+    inspect.add_argument("run_id")
+    replay = sub.add_parser("replay", help="replay a recorded run without executing commands")
+    replay.add_argument("run_id")
+    export = sub.add_parser("export", help="export a portable JSON trace")
+    export.add_argument("run_id")
+    export.add_argument("--out", required=True, help="destination JSON file")
+    bundle = sub.add_parser("bundle", help="export a portable ZIP bundle")
+    bundle.add_argument("run_id")
+    bundle.add_argument("--out", required=True, help="destination ZIP file")
+    demo = sub.add_parser("demo", help="create and run a self-contained demo task")
+    demo.add_argument("--keep", action="store_true", help="keep the generated task file")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    with RunStore(args.db) as store:
+        if args.command == "run":
+            task = load_task(args.task_file)
+            TaskRunner(store).run(task, from_step=args.from_step)
+            return 0
+        if args.command == "resume":
+            task = load_task(args.task_file) if args.task_file else store.task_for_run(args.run_id)
+            TaskRunner(store).run(task, run_id=args.run_id, from_step=args.from_step)
+            return 0
+        if args.command == "list":
+            for item in store.list_runs(args.limit):
+                print(f"{item.run_id}\t{item.status:11}\t{item.task_name}\tstep {item.current_step + 1}/{item.total_steps}\t{item.started_at}")
+            return 0
+        if args.command == "inspect":
+            _inspect(store, args.run_id)
+            return 0
+        if args.command == "replay":
+            _replay(store, args.run_id)
+            return 0
+        if args.command == "export":
+            path = write_trace(store, args.run_id, args.out)
+            print(path)
+            return 0
+        if args.command == "bundle":
+            path = write_bundle(store, args.run_id, args.out)
+            print(path)
+            return 0
+        if args.command == "demo":
+            return _demo(store, keep=args.keep)
+    return 1
+
+
+def _inspect(store: RunStore, run_id: str) -> None:
+    row = store.get_run(run_id)
+    print(json.dumps({key: row[key] for key in row.keys()}, ensure_ascii=False, indent=2))
+    for checkpoint in store.get_checkpoints(run_id):
+        print(f"\nstep {checkpoint['step_index'] + 1}: {checkpoint['step_name']} [{checkpoint['status']}]")
+        if checkpoint["stdout"]:
+            print("stdout:")
+            print(checkpoint["stdout"], end="" if checkpoint["stdout"].endswith("\n") else "\n")
+        if checkpoint["stderr"]:
+            print("stderr:")
+            print(checkpoint["stderr"], end="" if checkpoint["stderr"].endswith("\n") else "\n")
+
+
+def _replay(store: RunStore, run_id: str) -> None:
+    row = store.get_run(run_id)
+    print(f"replay {run_id} | {row['task_name']} | status={row['status']}")
+    for event in store.get_events(run_id):
+        payload = json.loads(event["payload_json"])
+        step = "" if event["step_index"] is None else f" step={event['step_index'] + 1}"
+        print(f"{event['sequence']:03d} {event['created_at']} {event['event_type']}{step} {json.dumps(payload, ensure_ascii=False)}")
+
+
+def _demo(store: RunStore, *, keep: bool) -> int:
+    import tempfile
+
+    task_dir = Path(tempfile.mkdtemp(prefix="agentrun-demo-"))
+    task_path = task_dir / "task.yaml"
+    task_path.write_text(
+        "name: agentrun-demo\n"
+        "steps:\n"
+        "  - name: prepare\n"
+        f"    command: {sys.executable} -c \"print('checkpoint one')\"\n"
+        "  - name: compute\n"
+        f"    command: {sys.executable} -c \"print(sum(range(10)))\"\n"
+        "  - name: finish\n"
+        f"    command: {sys.executable} -c \"print('ready for replay')\"\n",
+        encoding="utf-8",
+    )
+    run_id = TaskRunner(store).run(load_task(task_path))
+    print(f"\nTry: agentrun --db {store.database} replay {run_id}")
+    if keep:
+        print(f"Task kept at {task_path}")
+    else:
+        task_path.unlink(missing_ok=True)
+        task_dir.rmdir()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
