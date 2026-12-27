@@ -66,6 +66,15 @@ class RunnerTests(unittest.TestCase):
                 self.assertLessEqual(len(stdout), 1050)
                 self.assertIn("truncated", stdout)
 
+    def test_resume_rejects_a_different_task_shape(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            task = TaskSpec("shape", [StepSpec("one", "true")], workdir=temp)
+            other = TaskSpec("shape", [StepSpec("different", "true")], workdir=temp)
+            with RunStore(Path(temp) / "runs.db") as store:
+                run_id = TaskRunner(store, output=None).run(task)
+                with self.assertRaises(ValueError):
+                    TaskRunner(store, output=None).run(other, run_id=run_id)
+
 
 if __name__ == "__main__":
     unittest.main()

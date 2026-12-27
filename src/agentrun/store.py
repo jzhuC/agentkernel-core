@@ -140,6 +140,18 @@ class RunStore:
         row = self.get_run(run_id)
         return _task_from_json(json.loads(row["task_json"]))
 
+    def validate_task_for_run(self, run_id: str, task: TaskSpec) -> None:
+        row = self.get_run(run_id)
+        recorded = _task_from_json(json.loads(row["task_json"]))
+        if task.name != recorded.name:
+            raise ValueError(f"task name mismatch for run {run_id}: expected {recorded.name!r}, got {task.name!r}")
+        if len(task.steps) != len(recorded.steps):
+            raise ValueError(f"step count mismatch for run {run_id}: expected {len(recorded.steps)}, got {len(task.steps)}")
+        expected_names = [step.name for step in recorded.steps]
+        actual_names = [step.name for step in task.steps]
+        if actual_names != expected_names:
+            raise ValueError(f"step names mismatch for run {run_id}: expected {expected_names!r}, got {actual_names!r}")
+
 
 def _task_to_json(task: TaskSpec) -> dict[str, Any]:
     return redact_value({

@@ -24,7 +24,7 @@ class TaskRunner:
         if run_id is None:
             run_id = self.store.create_run(task, parent_run_id=parent_run_id)
         else:
-            self.store.get_run(run_id)
+            self.store.validate_task_for_run(run_id, task)
         completed = {row["step_index"] for row in self.store.get_checkpoints(run_id) if row["status"] == "succeeded"}
         if self.output:
             self.output(f"run {run_id} started with {len(task.steps)} step(s)")
