@@ -11,7 +11,7 @@ import zipfile
 from .store import RunStore
 
 
-TRACE_SCHEMA = "agentrun.trace/v0.1"
+TRACE_SCHEMA = "agentkernel.trace/v0.1"
 
 
 def trace_dict(store: RunStore, run_id: str) -> dict[str, Any]:
@@ -48,7 +48,7 @@ def write_bundle(store: RunStore, run_id: str, destination: str | Path) -> Path:
     trace = json.dumps(trace_dict(store, run_id), ensure_ascii=False, indent=2) + "\n"
     run = store.get_run(run_id)
     summary = (
-        f"# AgentRun bundle\n\n"
+        f"# AgentKernel bundle\n\n"
         f"- Run: `{run_id}`\n"
         f"- Task: `{run['task_name']}`\n"
         f"- Status: `{run['status']}`\n"

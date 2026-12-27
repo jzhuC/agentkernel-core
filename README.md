@@ -1,14 +1,14 @@
-# AgentRun
+# AgentKernel
 
 **Checkpointed, replayable runs for long-running AI agent tasks.**
 
-AgentRun is designed for the point where an agent stops being a chat response and starts being a job that can fail, resume, and leave evidence behind.
+AgentKernel is designed for the point where an agent stops being a chat response and starts being a job that can fail, resume, and leave evidence behind.
 
-AgentRun is a local-first runtime for work that can take minutes or hours. It records each step in SQLite, saves durable checkpoints, resumes after a crash, and replays a run without calling a model or a tool again.
+AgentKernel is a local-first runtime for work that can take minutes or hours. It records each step in SQLite, saves durable checkpoints, resumes after a crash, and replays a run without calling a model or a tool again.
 
 The first release intentionally has no cloud service and no model dependency. A task is a sequence of commands today. Model and MCP adapters can be added without changing the run ledger.
 
-## Why AgentRun
+## Why AgentKernel
 
 Agent runs are harder to debug than ordinary scripts. They call models, tools, browsers, and sub-agents, then fail halfway through. A useful runtime must answer four questions.
 
@@ -17,15 +17,15 @@ Agent runs are harder to debug than ordinary scripts. They call models, tools, b
 - Can the run continue without repeating completed work?
 - Can another person inspect the run without reproducing side effects?
 
-AgentRun treats every run as an append-only event stream with step-level checkpoints.
+AgentKernel treats every run as an append-only event stream with step-level checkpoints.
 
 ## Quickstart
 
 Requires Python 3.10 or newer.
 
 ```bash
-git clone https://github.com/your-org/agentrun.git
-cd agentrun
+git clone https://github.com/your-org/agentkernel.git
+cd agentkernel
 python -m venv .venv
 . .venv/bin/activate
 pip install -e .
@@ -34,29 +34,29 @@ pip install -e .
 Run the included task.
 
 ```bash
-agentrun --db .agentrun/runs.db run examples/basic.yaml
-agentrun --db .agentrun/runs.db list
+agentkernel --db .agentkernel/runs.db run examples/basic.yaml
+agentkernel --db .agentkernel/runs.db list
 ```
 
 Inspect the latest run by copying its id from `list`.
 
 ```bash
-agentrun --db .agentrun/runs.db inspect RUN_ID
-agentrun --db .agentrun/runs.db replay RUN_ID
-agentrun --db .agentrun/runs.db export RUN_ID --out trace.json
-agentrun --db .agentrun/runs.db bundle RUN_ID --out run.zip
+agentkernel --db .agentkernel/runs.db inspect RUN_ID
+agentkernel --db .agentkernel/runs.db replay RUN_ID
+agentkernel --db .agentkernel/runs.db export RUN_ID --out trace.json
+agentkernel --db .agentkernel/runs.db bundle RUN_ID --out run.zip
 ```
 
 The demo is self-contained and uses only Python subprocesses.
 
 ```bash
-agentrun --db /tmp/agentrun-demo.db demo
+agentkernel --db /tmp/agentkernel-demo.db demo
 ```
 
 Create a starter task file in a new project.
 
 ```bash
-agentrun init task.yaml
+agentkernel init task.yaml
 ```
 
 ## Task format
@@ -88,7 +88,7 @@ Each completed step records redacted stdout, redacted stderr, exit code, timesta
 When a command itself contains a credential, the persisted task specification contains a redacted command. Resume from the original task file so the command can be reconstructed.
 
 ```bash
-agentrun --db .agentrun/runs.db resume RUN_ID --task-file task.yaml
+agentkernel --db .agentkernel/runs.db resume RUN_ID --task-file task.yaml
 ```
 
 ## Current scope

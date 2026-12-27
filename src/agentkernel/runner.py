@@ -45,7 +45,7 @@ class TaskRunner:
         except KeyboardInterrupt:
             self.store.finish_run(run_id, "interrupted")
             if self.output:
-                self.output(f"run {run_id} interrupted; resume with `agentrun resume {run_id}`")
+                self.output(f"run {run_id} interrupted; resume with `agentkernel resume {run_id}`")
             raise
         except Exception:
             self.store.finish_run(run_id, "failed")
@@ -114,4 +114,4 @@ def _truncate(text: str, limit: int) -> str:
     if len(text) <= limit:
         return text
     omitted = len(text) - limit
-    return text[:limit] + f"\n[AgentRun truncated {omitted} characters]"
+    return text[:limit] + f"\n[AgentKernel truncated {omitted} characters]"

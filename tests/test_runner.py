@@ -5,9 +5,9 @@ import unittest
 from pathlib import Path
 import sys
 
-from agentrun.models import StepSpec, TaskSpec
-from agentrun.runner import TaskRunner
-from agentrun.store import RunStore
+from agentkernel.models import StepSpec, TaskSpec
+from agentkernel.runner import TaskRunner
+from agentkernel.store import RunStore
 
 
 class RunnerTests(unittest.TestCase):

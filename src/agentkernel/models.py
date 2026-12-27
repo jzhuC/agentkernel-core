@@ -65,7 +65,7 @@ class TaskSpec:
         if not isinstance(raw_steps, list) or not raw_steps:
             raise ValueError("task must contain a non-empty 'steps' list")
         return cls(
-            name=str(raw.get("name") or "agentrun-task"),
+            name=str(raw.get("name") or "agentkernel-task"),
             steps=[StepSpec.from_mapping(step, i) for i, step in enumerate(raw_steps)],
             workdir=str(raw["workdir"]) if raw.get("workdir") else None,
             metadata=dict(raw.get("metadata", {})),

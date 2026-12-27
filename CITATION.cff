@@ -1,13 +1,13 @@
 cff-version: 1.2.0
-title: AgentRun
-message: "If AgentRun helps your work, please cite the repository and release."
+title: AgentKernel
+message: "If AgentKernel helps your work, please cite the repository and release."
 type: software
 authors:
-  - name: AgentRun contributors
+  - name: AgentKernel contributors
 version: 0.1.0
 date-released: 2026-12-27
 license: MIT
-repository-code: https://github.com/your-org/agentrun
+repository-code: https://github.com/your-org/agentkernel
 abstract: >-
   A local-first runtime for checkpointed, resumable, and replayable long-running
   AI agent tasks.

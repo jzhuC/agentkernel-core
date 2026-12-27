@@ -17,6 +17,6 @@ Command and task file here
 
 ## Environment
 
-- AgentRun version
+- AgentKernel version
 - Python version
 - Operating system

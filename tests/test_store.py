@@ -4,9 +4,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agentrun.models import StepSpec, TaskSpec
-from agentrun.export import trace_dict, write_bundle, write_trace
-from agentrun.store import RunStore
+from agentkernel.models import StepSpec, TaskSpec
+from agentkernel.export import trace_dict, write_bundle, write_trace
+from agentkernel.store import RunStore
 
 
 class RunStoreTests(unittest.TestCase):
@@ -30,7 +30,7 @@ class RunStoreTests(unittest.TestCase):
                 ])
 
                 trace = trace_dict(reopened, run_id)
-                self.assertEqual(trace["schema"], "agentrun.trace/v0.1")
+                self.assertEqual(trace["schema"], "agentkernel.trace/v0.1")
                 json_path = write_trace(reopened, run_id, Path(temp) / "trace.json")
                 zip_path = write_bundle(reopened, run_id, Path(temp) / "run.zip")
                 self.assertTrue(json_path.exists())

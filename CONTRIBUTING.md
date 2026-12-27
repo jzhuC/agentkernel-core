@@ -1,6 +1,6 @@
-# Contributing to AgentRun
+# Contributing to AgentKernel
 
-AgentRun is a small project with a clear first principle. A run should be inspectable, resumable, and safe to replay.
+AgentKernel is a small project with a clear first principle. A run should be inspectable, resumable, and safe to replay.
 
 ## Development setup
 

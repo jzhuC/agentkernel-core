@@ -4,8 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agentrun.config import load_task
-from agentrun.cli import main
+from agentkernel.config import load_task
+from agentkernel.cli import main
 
 
 class ConfigTests(unittest.TestCase):

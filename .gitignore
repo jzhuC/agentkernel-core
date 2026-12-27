@@ -2,7 +2,7 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
-.agentrun/
+.agentkernel/
 dist/
 build/
 *.egg-info/

@@ -10,7 +10,7 @@ check:
 	$(PYTHON) setup.py check
 
 demo:
-	$(PYTHON) -m agentrun.cli --db /tmp/agentrun-demo.db demo
+	$(PYTHON) -m agentkernel.cli --db /tmp/agentkernel-demo.db demo
 
 smoke:
-	$(PYTHON) -m agentrun.cli --db /tmp/agentrun-smoke.db run examples/basic.yaml
+	$(PYTHON) -m agentkernel.cli --db /tmp/agentkernel-smoke.db run examples/basic.yaml

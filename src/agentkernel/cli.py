@@ -1,4 +1,4 @@
-"""Command line interface for AgentRun."""
+"""Command line interface for AgentKernel."""
 
 from __future__ import annotations
 
@@ -15,9 +15,9 @@ from .store import RunStore
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="agentrun", description="Run long tasks with checkpoints and offline replay.")
-    parser.add_argument("--version", action="version", version=f"agentrun {__version__}")
-    parser.add_argument("--db", default=".agentrun/runs.db", help="SQLite database path")
+    parser = argparse.ArgumentParser(prog="agentkernel", description="Run long tasks with checkpoints and offline replay.")
+    parser.add_argument("--version", action="version", version=f"agentkernel {__version__}")
+    parser.add_argument("--db", default=".agentkernel/runs.db", help="SQLite database path")
     sub = parser.add_subparsers(dest="command", required=True)
 
     run = sub.add_parser("run", help="run a task file")
@@ -53,10 +53,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         return _dispatch(args)
     except KeyboardInterrupt:
-        print("agentrun: interrupted", file=sys.stderr)
+        print("agentkernel: interrupted", file=sys.stderr)
         return 130
     except (FileNotFoundError, KeyError, ValueError) as exc:
-        print(f"agentrun: error: {exc}", file=sys.stderr)
+        print(f"agentkernel: error: {exc}", file=sys.stderr)
         return 2
 
 
@@ -120,10 +120,10 @@ def _replay(store: RunStore, run_id: str) -> None:
 def _demo(store: RunStore, *, keep: bool) -> int:
     import tempfile
 
-    task_dir = Path(tempfile.mkdtemp(prefix="agentrun-demo-"))
+    task_dir = Path(tempfile.mkdtemp(prefix="agentkernel-demo-"))
     task_path = task_dir / "task.yaml"
     task_path.write_text(
-        "name: agentrun-demo\n"
+        "name: agentkernel-demo\n"
         "steps:\n"
         "  - name: prepare\n"
         f"    command: {sys.executable} -c \"print('checkpoint one')\"\n"
@@ -134,7 +134,7 @@ def _demo(store: RunStore, *, keep: bool) -> int:
         encoding="utf-8",
     )
     run_id = TaskRunner(store).run(load_task(task_path))
-    print(f"\nTry: agentrun --db {store.database} replay {run_id}")
+    print(f"\nTry: agentkernel --db {store.database} replay {run_id}")
     if keep:
         print(f"Task kept at {task_path}")
     else:
