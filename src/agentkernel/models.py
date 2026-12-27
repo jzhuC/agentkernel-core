@@ -42,9 +42,16 @@ class StepSpec:
         max_output_chars = int(raw.get("max_output_chars", 100_000))
         if max_output_chars < 1_000:
             raise ValueError(f"step {name!r} max_output_chars must be at least 1000")
+        command_raw = raw["command"]
+        # YAML 1.1 parses bare `true` and `false` as booleans. Commands are
+        # shell strings, so preserve the intuitive command spelling here.
+        if isinstance(command_raw, bool):
+            command = "true" if command_raw else "false"
+        else:
+            command = str(command_raw)
         return cls(
             name=name,
-            command=str(raw["command"]),
+            command=command,
             timeout_seconds=timeout,
             env=env,
             continue_on_error=bool(raw.get("continue_on_error", False)),

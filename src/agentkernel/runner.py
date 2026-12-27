@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from typing import Callable
 import os
-import subprocess
 import time
 
+from .execution import Executor, LocalExecutor
 from .models import StepSpec, TaskSpec, sha256_text
 from .security import redact_text
 from .store import RunStore
@@ -16,9 +16,10 @@ OutputCallback = Callable[[str], None]
 
 
 class TaskRunner:
-    def __init__(self, store: RunStore, *, output: OutputCallback | None = print):
+    def __init__(self, store: RunStore, *, output: OutputCallback | None = print, executor: Executor | None = None):
         self.store = store
         self.output = output
+        self.executor = executor or LocalExecutor()
 
     def run(self, task: TaskSpec, *, run_id: str | None = None, parent_run_id: str | None = None, from_step: int = 0) -> str:
         if run_id is None:
@@ -63,24 +64,13 @@ class TaskRunner:
         exit_code: int | None = None
         status = "failed"
         try:
-            process = subprocess.run(
-                step.command,
-                shell=True,
-                cwd=task.workdir,
-                env=env,
-                text=True,
-                capture_output=True,
-                timeout=step.timeout_seconds,
-                check=False,
-            )
-            stdout = process.stdout
-            stderr = process.stderr
-            exit_code = process.returncode
-            status = "succeeded" if exit_code == 0 else "failed"
-        except subprocess.TimeoutExpired as exc:
-            stdout = _decode_output(exc.stdout)
-            stderr = _decode_output(exc.stderr) + f"\nTimed out after {step.timeout_seconds:.1f}s"
-            status = "timed_out"
+            result = self.executor.run(step.command, cwd=task.workdir, env=env, timeout_seconds=step.timeout_seconds)
+            stdout = result.stdout
+            stderr = result.stderr
+            exit_code = result.exit_code
+            status = "timed_out" if result.timed_out else ("succeeded" if exit_code == 0 else "failed")
+            if result.timed_out:
+                stderr += f"\nTimed out after {step.timeout_seconds:.1f}s"
         except OSError as exc:
             stderr = str(exc)
             status = "failed"
@@ -98,12 +88,6 @@ class TaskRunner:
             if stderr.strip():
                 self.output(_indent(stderr.rstrip()))
         return status
-
-
-def _decode_output(value: str | bytes | None) -> str:
-    if value is None:
-        return ""
-    return value.decode(errors="replace") if isinstance(value, bytes) else value
 
 
 def _indent(text: str) -> str:

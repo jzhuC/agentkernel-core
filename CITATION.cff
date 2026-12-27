@@ -4,7 +4,7 @@ message: "If AgentKernel helps your work, please cite the repository and release
 type: software
 authors:
   - name: AgentKernel contributors
-version: 0.1.0
+version: 0.2.0a1
 date-released: 2026-12-27
 license: MIT
 repository-code: https://github.com/your-org/agentkernel-core

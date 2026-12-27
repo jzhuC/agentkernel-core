@@ -91,6 +91,34 @@ When a command itself contains a credential, the persisted task specification co
 agentkernel --db .agentkernel/runs.db resume RUN_ID --task-file task.yaml
 ```
 
+## Execution backends
+
+Local execution is the default for trusted development tasks. For a stronger boundary, run a task in Docker.
+
+```bash
+agentkernel --db .agentkernel/runs.db run task.yaml \
+  --executor docker --docker-image python:3.11-slim
+```
+
+The Docker backend disables network access, uses a read-only container root, mounts only the task working directory, and gives `/tmp` a short-lived in-memory filesystem. Add your own container policy and resource limits for production deployments.
+
+## Instrument an Agent framework
+
+The run ledger is available to Python integrations through `RunRecorder`.
+
+```python
+from agentkernel.recording import RunRecorder
+from agentkernel.store import RunStore
+
+with RunStore(".agentkernel/runs.db") as store:
+    recorder = RunRecorder(store, run_id)
+    recorder.model_call(provider="openai", model="gpt-5", input_tokens=120)
+    recorder.tool_call(tool="browser.open", status="ok", latency_ms=240)
+    recorder.memory_event(operation="read", namespace="project")
+```
+
+Custom event payloads are redacted before persistence and appear in the same replayable trace as task steps.
+
 ## Current scope
 
 The alpha release provides:

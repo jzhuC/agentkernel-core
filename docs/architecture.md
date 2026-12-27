@@ -5,14 +5,16 @@
 Every run has a stable id, a serialized task specification, a status, and a sequence of events. Events are append-only. Step checkpoints hold the latest materialized state for each step.
 
 ```text
-task file -> TaskSpec -> TaskRunner -> RunStore(SQLite)
+task file -> TaskSpec -> TaskRunner -> Executor -> RunStore(SQLite)
                               |
-                              +-> subprocess step
+                              +-> local subprocess or Docker container
                               +-> step checkpoint
                               +-> event stream
 ```
 
 The event stream is the source for replay. The checkpoint table is the fast path for resume and inspection.
+
+Framework adapters can use `RunRecorder` to append model, tool, memory, or custom events to the same ledger. The recorder does not require a particular Agent framework.
 
 ## Resume semantics
 

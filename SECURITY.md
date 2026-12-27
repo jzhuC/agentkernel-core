@@ -10,4 +10,4 @@ Please do not publish credentials, exploit details, or sensitive traces in a pub
 
 Include the affected version, a minimal reproduction, impact, and any suggested mitigation. Remove secrets from all traces and attachments.
 
-The alpha runner executes shell commands locally. Treat task files as code and run only files you trust until a sandbox backend is enabled.
+Local execution still executes shell commands through the host shell. Treat task files as code and run only files you trust. The Docker backend provides a stronger default boundary for supported Linux container deployments, though production deployments should apply their own container policy and resource limits.

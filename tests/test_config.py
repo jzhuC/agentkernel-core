@@ -26,6 +26,12 @@ class ConfigTests(unittest.TestCase):
             self.assertEqual(load_task(target).name, "my-agent-task")
             self.assertEqual(main(["init", str(target)]), 2)
 
+    def test_failed_run_returns_nonzero_for_ci(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            target = Path(temp) / "fail.yaml"
+            target.write_text("name: fail\nsteps:\n  - command: false\n", encoding="utf-8")
+            self.assertEqual(main(["--db", str(Path(temp) / "runs.db"), "run", str(target)]), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

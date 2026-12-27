@@ -83,10 +83,11 @@ class RunStore:
         return run_id
 
     def append_event(self, run_id: str, event_type: str, step_index: int | None, payload: dict[str, Any]) -> None:
+        payload = redact_value(payload)
         row = self._conn.execute("SELECT COALESCE(MAX(sequence), -1) + 1 AS next_sequence FROM events WHERE run_id = ?", (run_id,)).fetchone()
         self._conn.execute(
             "INSERT INTO events(run_id, sequence, event_type, step_index, payload_json, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-            (run_id, int(row["next_sequence"]), event_type, step_index, json.dumps(payload, ensure_ascii=False), utc_now()),
+            (run_id, int(row["next_sequence"]), event_type, step_index, json.dumps(payload, ensure_ascii=False, default=str), utc_now()),
         )
         self._conn.commit()
 

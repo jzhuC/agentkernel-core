@@ -9,6 +9,7 @@ import sys
 
 from . import __version__
 from .config import load_task
+from .execution import DockerExecutor, LocalExecutor
 from .export import write_bundle, write_trace
 from .runner import TaskRunner
 from .store import RunStore
@@ -23,11 +24,15 @@ def build_parser() -> argparse.ArgumentParser:
     run = sub.add_parser("run", help="run a task file")
     run.add_argument("task_file")
     run.add_argument("--from-step", type=int, default=0, help="start at a zero-based step index")
+    run.add_argument("--executor", choices=["local", "docker"], default="local")
+    run.add_argument("--docker-image", default="python:3.11-slim")
 
     resume = sub.add_parser("resume", help="resume an interrupted or failed run")
     resume.add_argument("run_id")
     resume.add_argument("--task-file", help="original task file, useful when commands contain redacted secrets")
     resume.add_argument("--from-step", type=int, default=0, help="force a step index to rerun")
+    resume.add_argument("--executor", choices=["local", "docker"], default="local")
+    resume.add_argument("--docker-image", default="python:3.11-slim")
 
     sub.add_parser("list", help="list recent runs").add_argument("--limit", type=int, default=20)
     inspect = sub.add_parser("inspect", help="inspect checkpoints and outputs")
@@ -66,12 +71,12 @@ def _dispatch(args: argparse.Namespace) -> int:
     with RunStore(args.db) as store:
         if args.command == "run":
             task = load_task(args.task_file)
-            TaskRunner(store).run(task, from_step=args.from_step)
-            return 0
+            run_id = TaskRunner(store, executor=_executor(args.executor, args.docker_image)).run(task, from_step=args.from_step)
+            return _exit_code(store, run_id)
         if args.command == "resume":
             task = load_task(args.task_file) if args.task_file else store.task_for_run(args.run_id)
-            TaskRunner(store).run(task, run_id=args.run_id, from_step=args.from_step)
-            return 0
+            run_id = TaskRunner(store, executor=_executor(args.executor, args.docker_image)).run(task, run_id=args.run_id, from_step=args.from_step)
+            return _exit_code(store, run_id)
         if args.command == "list":
             for item in store.list_runs(args.limit):
                 print(f"{item.run_id}\t{item.status:11}\t{item.task_name}\tstep {item.current_step + 1}/{item.total_steps}\t{item.started_at}")
@@ -93,6 +98,14 @@ def _dispatch(args: argparse.Namespace) -> int:
         if args.command == "demo":
             return _demo(store, keep=args.keep)
     return 1
+
+
+def _executor(name: str, image: str):
+    return DockerExecutor(image=image) if name == "docker" else LocalExecutor()
+
+
+def _exit_code(store: RunStore, run_id: str) -> int:
+    return 0 if store.get_run(run_id)["status"] == "succeeded" else 1
 
 
 def _inspect(store: RunStore, run_id: str) -> None:
