@@ -51,6 +51,12 @@ The demo is self-contained and uses only Python subprocesses.
 agentrun --db /tmp/agentrun-demo.db demo
 ```
 
+Create a starter task file in a new project.
+
+```bash
+agentrun init task.yaml
+```
+
 ## Task format
 
 JSON and YAML are supported.

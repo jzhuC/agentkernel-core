@@ -40,6 +40,9 @@ def build_parser() -> argparse.ArgumentParser:
     bundle = sub.add_parser("bundle", help="export a portable ZIP bundle")
     bundle.add_argument("run_id")
     bundle.add_argument("--out", required=True, help="destination ZIP file")
+    init = sub.add_parser("init", help="create a starter task file")
+    init.add_argument("path", nargs="?", default="task.yaml")
+    init.add_argument("--force", action="store_true", help="overwrite an existing file")
     demo = sub.add_parser("demo", help="create and run a self-contained demo task")
     demo.add_argument("--keep", action="store_true", help="keep the generated task file")
     return parser
@@ -47,6 +50,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.command == "init":
+        return _init_task(args.path, force=args.force)
     with RunStore(args.db) as store:
         if args.command == "run":
             task = load_task(args.task_file)
@@ -124,6 +129,28 @@ def _demo(store: RunStore, *, keep: bool) -> int:
     else:
         task_path.unlink(missing_ok=True)
         task_dir.rmdir()
+    return 0
+
+
+def _init_task(path: str, *, force: bool) -> int:
+    destination = Path(path).expanduser().resolve()
+    if destination.exists() and not force:
+        print(f"file already exists: {destination}. Use --force to overwrite.", file=sys.stderr)
+        return 2
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(
+        "name: my-agent-task\n"
+        "metadata:\n"
+        "  owner: your-name\n"
+        "steps:\n"
+        "  - name: prepare\n"
+        "    command: echo 'replace this command'\n"
+        "    timeout_seconds: 300\n"
+        "  - name: verify\n"
+        "    command: echo 'add a verification step'\n",
+        encoding="utf-8",
+    )
+    print(destination)
     return 0
 
 

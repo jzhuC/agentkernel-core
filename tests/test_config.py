@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 from agentrun.config import load_task
+from agentrun.cli import main
 
 
 class ConfigTests(unittest.TestCase):
@@ -16,6 +17,14 @@ class ConfigTests(unittest.TestCase):
             self.assertEqual(task.name, "sample")
             self.assertEqual(task.workdir, str(Path(temp).resolve()))
             self.assertEqual(task.steps[0].name, "step-1")
+
+    def test_init_creates_a_starter_task(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            target = Path(temp) / "starter.yaml"
+            self.assertEqual(main(["init", str(target)]), 0)
+            self.assertTrue(target.exists())
+            self.assertEqual(load_task(target).name, "my-agent-task")
+            self.assertEqual(main(["init", str(target)]), 2)
 
 
 if __name__ == "__main__":
