@@ -2,6 +2,8 @@
 
 **Checkpointed, replayable runs for long-running AI agent tasks.**
 
+[![Tests](https://github.com/jzhuC/agentkernel-core/actions/workflows/test.yml/badge.svg)](https://github.com/jzhuC/agentkernel-core/actions/workflows/test.yml)
+
 AgentKernel is designed for the point where an agent stops being a chat response and starts being a job that can fail, resume, and leave evidence behind.
 
 AgentKernel is a local-first runtime for work that can take minutes or hours. It records each step in SQLite, saves durable checkpoints, resumes after a crash, and replays a run without calling a model or a tool again.
@@ -24,7 +26,7 @@ AgentKernel treats every run as an append-only event stream with step-level chec
 Requires Python 3.10 or newer.
 
 ```bash
-git clone https://github.com/your-org/agentkernel-core.git
+git clone https://github.com/jzhuC/agentkernel-core.git
 cd agentkernel-core
 python -m venv .venv
 . .venv/bin/activate
