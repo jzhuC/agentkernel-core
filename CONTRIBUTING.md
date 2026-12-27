@@ -11,6 +11,14 @@ pip install -e .
 python -m unittest discover -s tests -v
 ```
 
+Release tooling is listed in `requirements-dev.txt`.
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m build
+python -m twine check dist/*
+```
+
 ## Pull requests
 
 - Keep one change focused in each pull request.
