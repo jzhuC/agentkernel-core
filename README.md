@@ -142,6 +142,9 @@ The alpha release provides:
 - human-readable inspection
 - credential redaction for common token formats
 - portable JSON trace and ZIP bundle export
+- local and network-disabled Docker execution backends
+- `RunRecorder` for model, tool, memory, and custom events
+- local HTML timeline and read-only JSON endpoints
 
 ## Design goals
 
@@ -153,19 +156,10 @@ The alpha release provides:
 
 ## Roadmap
 
-### v0.2
-
-- structured tool adapters
-- Docker execution backend
-- artifact manifests and downloadable run bundles
-- broader redaction rules and configurable policies
-- a stable trace schema with versioned migrations
-
 ### v0.3
 
 - MCP tool proxy
 - pause and resume through a local API
-- web timeline for runs
 - deterministic replay with recorded tool responses
 - GitHub Actions integration
 
@@ -178,7 +172,7 @@ The alpha release provides:
 
 ## Safety
 
-The alpha runner executes task commands through the local shell. Use it only with task files you trust. Do not point it at untrusted task files. Sandboxed execution is planned for the next release.
+The local executor runs task commands through the host shell. Use it only with task files you trust. The Docker executor provides a stronger boundary with network disabled and a read-only container root. Production deployments should add their own container policy and resource limits.
 
 ## Contributing
 
