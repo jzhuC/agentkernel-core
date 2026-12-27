@@ -2,6 +2,8 @@
 
 **Checkpointed, replayable runs for long-running AI agent tasks.**
 
+AgentRun is designed for the point where an agent stops being a chat response and starts being a job that can fail, resume, and leave evidence behind.
+
 AgentRun is a local-first runtime for work that can take minutes or hours. It records each step in SQLite, saves durable checkpoints, resumes after a crash, and replays a run without calling a model or a tool again.
 
 The first release intentionally has no cloud service and no model dependency. A task is a sequence of commands today. Model and MCP adapters can be added without changing the run ledger.
@@ -102,6 +104,14 @@ The alpha release provides:
 - human-readable inspection
 - credential redaction for common token formats
 - portable JSON trace and ZIP bundle export
+
+## Design goals
+
+- Local-first by default
+- Provider-neutral run records
+- Explicit side effects and resumable checkpoints
+- Portable traces that can be inspected without live credentials
+- Small core with adapters around it
 
 ## Roadmap
 
