@@ -16,6 +16,8 @@ The event stream is the source for replay. The checkpoint table is the fast path
 
 Framework adapters can use `RunRecorder` to append model, tool, memory, or custom events to the same ledger. The recorder does not require a particular Agent framework.
 
+The optional timeline server opens the same SQLite database per request. It binds to localhost by default and serves a small HTML view plus read-only JSON endpoints.
+
 ## Resume semantics
 
 Successful steps are skipped. A failed, timed-out, or interrupted step is eligible for rerun. A task can also be forced to start at a selected zero-based step with `--from-step`.

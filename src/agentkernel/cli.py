@@ -12,6 +12,7 @@ from .config import load_task
 from .execution import DockerExecutor, LocalExecutor
 from .export import write_bundle, write_trace
 from .runner import TaskRunner
+from .server import serve
 from .store import RunStore
 
 
@@ -50,6 +51,9 @@ def build_parser() -> argparse.ArgumentParser:
     init.add_argument("--force", action="store_true", help="overwrite an existing file")
     demo = sub.add_parser("demo", help="create and run a self-contained demo task")
     demo.add_argument("--keep", action="store_true", help="keep the generated task file")
+    serve_parser = sub.add_parser("serve", help="serve a local run timeline")
+    serve_parser.add_argument("--host", default="127.0.0.1")
+    serve_parser.add_argument("--port", type=int, default=8787)
     return parser
 
 
@@ -68,6 +72,9 @@ def main(argv: list[str] | None = None) -> int:
 def _dispatch(args: argparse.Namespace) -> int:
     if args.command == "init":
         return _init_task(args.path, force=args.force)
+    if args.command == "serve":
+        serve(args.db, args.host, args.port)
+        return 0
     with RunStore(args.db) as store:
         if args.command == "run":
             task = load_task(args.task_file)

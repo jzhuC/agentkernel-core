@@ -2,6 +2,7 @@
 
 ## 0.2.0a1 — 2026-12-27
 
+- Added a dependency-free local timeline server with JSON trace endpoints
 - Added a pluggable local executor and a network-disabled Docker executor
 - Added `RunRecorder` for model, tool, memory, and custom events
 - Added non-zero CLI exit codes for failed runs

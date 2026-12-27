@@ -47,6 +47,14 @@ agentkernel --db .agentkernel/runs.db export RUN_ID --out trace.json
 agentkernel --db .agentkernel/runs.db bundle RUN_ID --out run.zip
 ```
 
+Open the local run timeline in a browser.
+
+```bash
+agentkernel --db .agentkernel/runs.db serve
+```
+
+The server binds to `127.0.0.1` by default and exposes a small HTML timeline plus JSON endpoints for runs and traces.
+
 The demo is self-contained and uses only Python subprocesses.
 
 ```bash
