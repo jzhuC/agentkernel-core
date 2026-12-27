@@ -52,6 +52,9 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         return _dispatch(args)
+    except KeyboardInterrupt:
+        print("agentrun: interrupted", file=sys.stderr)
+        return 130
     except (FileNotFoundError, KeyError, ValueError) as exc:
         print(f"agentrun: error: {exc}", file=sys.stderr)
         return 2

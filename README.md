@@ -146,6 +146,8 @@ The alpha runner executes task commands through the local shell. Use it only wit
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Good first contributions include storage tests, trace schema examples, redaction rules, and adapters that do not change the core runner.
 
+See [docs/demo.md](docs/demo.md) for a failure-and-recovery walkthrough.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
