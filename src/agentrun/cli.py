@@ -50,6 +50,14 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    try:
+        return _dispatch(args)
+    except (FileNotFoundError, KeyError, ValueError) as exc:
+        print(f"agentrun: error: {exc}", file=sys.stderr)
+        return 2
+
+
+def _dispatch(args: argparse.Namespace) -> int:
     if args.command == "init":
         return _init_task(args.path, force=args.force)
     with RunStore(args.db) as store:
