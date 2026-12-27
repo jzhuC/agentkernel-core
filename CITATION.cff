@@ -7,7 +7,7 @@ authors:
 version: 0.1.0
 date-released: 2026-12-27
 license: MIT
-repository-code: https://github.com/your-org/agentkernel
+repository-code: https://github.com/your-org/agentkernel-core
 abstract: >-
   A local-first runtime for checkpointed, resumable, and replayable long-running
   AI agent tasks.

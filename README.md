@@ -24,8 +24,8 @@ AgentKernel treats every run as an append-only event stream with step-level chec
 Requires Python 3.10 or newer.
 
 ```bash
-git clone https://github.com/your-org/agentkernel.git
-cd agentkernel
+git clone https://github.com/your-org/agentkernel-core.git
+cd agentkernel-core
 python -m venv .venv
 . .venv/bin/activate
 pip install -e .
